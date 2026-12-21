@@ -1,0 +1,415 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>LuckyDrop — Classic Jackpot</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#292a2e;color:#ddd;font:13px Arial,sans-serif}
+
+button{cursor:pointer;border:0;color:white;font-weight:bold}
+
+.top{height:58px;background:#f4f4f4;color:#222;display:flex;align-items:center;padding:0 16px;justify-content:space-between}
+
+.logo{font-size:27px;font-weight:1000;letter-spacing:3px;color:#222}
+
+.logo span{color:#d84444}
+
+.profile{display:flex;align-items:center;gap:9px}
+
+.avatar{width:30px;height:30px;border-radius:50%;background:#c47d50;display:grid;place-items:center}
+
+.layout{display:grid;grid-template-columns:245px 1fr;min-height:calc(100vh - 58px)}
+
+.sidebar{background:#25262a;border-right:1px solid #444;padding:12px;min-width:0}
+
+.social{display:flex;gap:12px;color:#ddd;margin:4px 0 18px}
+
+.chat-title{text-align:center;color:#888;margin-bottom:12px}
+
+.message{height:48px;border-bottom:1px solid #393a3e;display:flex;align-items:center;gap:8px;font-size:12px}
+
+.message .avatar{flex-shrink:0;width:25px;height:25px;font-size:12px}
+
+.chatbox{margin-top:15px;width:100%;padding:10px;background:#38393d;border:1px solid #4b4c50;color:white}
+
+.main{min-width:0}
+
+.games{display:grid;grid-template-columns:repeat(3,1fr);background:#424348}
+
+.game{padding:10px;text-align:center;font-size:19px;font-weight:bold;border-right:1px solid #292a2e;color:#ddd}
+
+.game small{display:block;font-size:11px;color:#bbb}
+
+.game.active{background:#292a2e;border-bottom:3px solid #e34d55}
+
+.red{background:#df555b;padding:3px 6px;border-radius:3px}
+
+.subnav{height:42px;background:#343539;display:flex;align-items:center;gap:0;border-bottom:1px solid #4a4b50}
+
+.subnav button{height:100%;padding:0 20px;background:transparent;color:#ccc}
+
+.subnav button.active{background:#39a94b;color:white}
+
+.subnav .right{margin-left:auto;padding-right:15px;color:#ccc;font-size:11px}
+
+.content{padding:14px 16px}
+
+.skinrow{display:flex;gap:7px;overflow-x:auto;padding:5px 0 12px}
+
+.skin{min-width:115px;height:88px;background:#37383c;border-bottom:3px solid #b94d83;padding:7px;position:relative;text-align:center;cursor:pointer}
+
+.skin.selected{outline:2px solid #e6b83d}
+
+.skin .price{position:absolute;top:5px;left:6px;color:#e8c34d;font-weight:bold}
+
+.weapon{font-size:30px;margin:17px 0 5px}
+
+.skin small{font-size:10px;white-space:nowrap;color:#ddd}
+
+.potbar{display:flex;justify-content:space-between;align-items:center;background:#17191c;padding:8px 14px;font-weight:bold;margin-top:8px}
+
+.potbar strong{color:#f3c64b;font-size:17px}
+
+.roulette{height:68px;display:flex;overflow:hidden;border:1px solid #555;position:relative;background:#333}
+
+.segment{height:100%;flex:1;min-width:8%;border-right:4px solid #ffffff44}
+
+.segment:nth-child(1){background:#39ad45}
+
+.segment:nth-child(2){background:#e8bd34}
+
+.segment:nth-child(3){background:#aeb9c4}
+
+.segment:nth-child(4){background:#0b8d76}
+
+.segment:nth-child(5){background:#df668e}
+
+.segment:nth-child(6){background:#169ac1}
+
+.segment:nth-child(7){background:#e7c337}
+
+.segment:nth-child(8){background:#36a94a}
+
+.pointer{position:absolute;left:50%;top:0;height:100%;width:4px;background:white;box-shadow:0 0 8px #fff}
+
+.players{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:8px;margin:15px 0}
+
+.player{height:54px;background:#383a3f;border-right:7px solid #d34e59;display:flex;align-items:center;gap:8px;padding:6px;min-width:0}
+
+.player:nth-child(3n){border-color:#19a5c4}
+
+.player:nth-child(3n+1){border-color:#d65b9c}
+
+.player .avatar{flex-shrink:0}
+
+.player b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.player small{font-size:10px;color:#bbb}
+
+.hash{text-align:center;color:#aaa;font-size:10px;margin:22px 0}
+
+.winner{background:repeating-linear-gradient(45deg,#087e6e,#087e6e 12px,#087567 12px,#087567 24px);padding:19px;text-align:center;font-weight:bold;color:white;margin:10px 0}
+
+.winner span{color:#f3d04b}
+
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:15px 0}
+
+.action{padding:12px 25px;background:#3ca84d;border-radius:2px}
+
+.action.secondary{background:#505258}
+
+.status{text-align:center;color:#bbb;margin:10px}
+
+.history{display:flex;gap:8px;overflow:auto;margin-top:15px}
+
+.history div{background:#383a3f;padding:12px;min-width:125px;border-bottom:3px solid #27a0b7}
+
+@media(max-width:700px){
+
+ .layout{grid-template-columns:1fr}
+
+ .sidebar{display:none}
+
+ .top{height:52px}
+
+ .logo{font-size:22px}
+
+ .game{font-size:15px;padding:9px 3px}
+
+ .content{padding:9px}
+
+ .players{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+ .subnav button{padding:0 12px}
+
+ .subnav .right{font-size:9px}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header class="top">
+
+ <div class="logo"><span>LUCKY</span>DROP</div>
+
+ <div class="profile"><span>🌙</span><span>🇬🇧</span><div class="avatar">👤</div><b>Player</b></div>
+
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+
+ <div class="social">𝕏 Twitter　● Discord</div>
+
+ <div class="chat-title">Chat</div>
+
+ <div id="chat">
+
+ <div class="message"><div class="avatar">😎</div><b>PlayerOne:</b> good luck!</div>
+
+ <div class="message"><div class="avatar">🦊</div><b>Fruit:</b> let's go!</div>
+
+ <div class="message"><div class="avatar">🐼</div><b>neoz:</b> hello everyone</div>
+
+ <div class="message"><div class="avatar">👾</div><b>Gamer:</b> nice skins</div>
+
+ <div class="message"><div class="avatar">😎</div><b>PlayerTwo:</b> GL HF</div>
+
+ <div class="message"><div class="avatar">🐸</div><b>Lucky:</b> big pot!</div>
+
+ </div>
+
+ <input id="chatinput" class="chatbox" placeholder="Chat here (demo)">
+
+ <button class="chatbox" onclick="sendChat()">SEND MESSAGE</button>
+
+</aside>
+
+<main class="main">
+
+ <div class="games">
+
+  <div class="game active">Silver <span class="red" id="silver">0.00</span><small>JACKPOT</small></div>
+
+  <div class="game">Elite <span class="red">0.00</span><small>COMING SOON</small></div>
+
+  <div class="game">Coinflip <span class="red">0.00</span><small>COMING SOON</small></div>
+
+ </div>
+
+ <div class="subnav">
+
+  <button class="active">Leaderboard</button><button>History</button><button class="active">Free Credits</button>
+
+  <span class="right">PLAY-MONEY DEMO</span>
+
+ </div>
+
+ <div class="content">
+
+  <div class="skinrow" id="skins"></div>
+
+  <div class="potbar"><span>🪙 <strong id="pot">0.00</strong></span><span>👥 <span id="count">0</span>/60</span></div>
+
+  <div class="roulette" id="roulette">
+
+   <div class="segment"></div><div class="segment"></div><div class="segment"></div><div class="segment"></div>
+
+   <div class="segment"></div><div class="segment"></div><div class="segment"></div><div class="segment"></div>
+
+   <div class="pointer"></div>
+
+  </div>
+
+  <div class="players" id="players">
+
+   <div class="player"><div class="avatar">👤</div><div><b>Waiting for players</b><small>Join the jackpot</small></div></div>
+
+  </div>
+
+  <div class="hash">Demo round · No real items or money involved</div>
+
+  <div class="winner" id="winner">🏆 The winner announcement will appear here</div>
+
+  <div class="actions">
+
+   <button class="action" onclick="join()">JOIN JACKPOT</button>
+
+   <button class="action secondary" onclick="addBot()">ADD DEMO PLAYER</button>
+
+   <button class="action secondary" onclick="draw()">DRAW WINNER</button>
+
+   <button class="action secondary" onclick="resetRound()">NEW ROUND</button>
+
+  </div>
+
+  <div class="status" id="status">Select a skin above and join the round.</div>
+
+  <h3>RECENT ROUNDS</h3>
+
+  <div class="history" id="history"><div>No rounds yet</div></div>
+
+ </div>
+
+</main>
+
+</div>
+
+<script>
+
+const items=[
+
+ ["AK-47 | Redline",7.94,"🔫"],["M4A1-S | Hyper Beast",16.32,"🔫"],
+
+ ["AWP | Asiimov",12.50,"🎯"],["AK-47 | Cartel",3.82,"🔫"],
+
+ ["Operation Case",2.70,"📦"],["Chroma 2 Case",2.70,"📦"],
+
+ ["Desert Eagle",4.25,"🔫"],["Gloves",9.50,"🧤"]
+
+];
+
+let balance=100,selected=0,pot=0,players=[],done=false;
+
+const skins=document.getElementById("skins");
+
+items.forEach((s,i)=>{
+
+ let el=document.createElement("div");
+
+ el.className="skin"+(i===0?" selected":"");
+
+ el.innerHTML=`<div class="price">${s[1].toFixed(2)}</div><div class="weapon">${s[2]}</div><small>${s[0]}</small>`;
+
+ el.onclick=()=>{selected=i;document.querySelectorAll(".skin").forEach(x=>x.classList.remove("selected"));el.classList.add("selected")};
+
+ skins.appendChild(el);
+
+});
+
+function update(){
+
+ document.getElementById("pot").textContent=pot.toFixed(2);
+
+ document.getElementById("silver").textContent=pot.toFixed(2);
+
+ document.getElementById("count").textContent=players.length;
+
+ document.getElementById("players").innerHTML=players.length?players.map(p=>`<div class="player"><div class="avatar">${p.avatar}</div><div><b>${p.name}</b><small>${p.skins} skin · ${p.value.toFixed(2)} credits</small></div></div>`).join(""):'<div class="player">Waiting for players...</div>';
+
+}
+
+function join(){
+
+ if(done)return alert("Start a new round first.");
+
+ if(players.some(p=>p.name==="You"))return alert("You already joined this round.");
+
+ let s=items[selected];
+
+ players.push({name:"You",value:s[1],skins:1,avatar:"😎"});
+
+ pot+=s[1];update();
+
+ document.getElementById("status").textContent="You joined with "+s[0]+".";
+
+}
+
+function addBot(){
+
+ if(done||players.length>=60)return;
+
+ let names=["Fruit","neoz","Fallen","Zamme","MartyMCFly","ZBA","Russell"];
+
+ let s=items[Math.floor(Math.random()*items.length)];
+
+ players.push({name:names[Math.floor(Math.random()*names.length)],value:s[1],skins:1,avatar:["😎","🐼","🦊","👾"][Math.floor(Math.random()*4)]});
+
+ pot+=s[1];update();
+
+}
+
+function draw(){
+
+ if(done||players.length<2)return alert("Add at least two players first.");
+
+ done=true;
+
+ document.getElementById("status").textContent="Rolling for the winner...";
+
+ let n=0,roulette=document.getElementById("roulette");
+
+ let timer=setInterval(()=>{
+
+ roulette.style.transform=`translateX(${Math.random()*18-9}px)`;
+
+ n++;
+
+ if(n>22){
+
+ clearInterval(timer);roulette.style.transform="none";
+
+ let winner=players[Math.floor(Math.random()*players.length)];
+
+ document.getElementById("winner").innerHTML=`🏆 ${winner.name} won the demo pot of <span>${pot.toFixed(2)} credits</span>!`;
+
+ document.getElementById("status").textContent="Round finished.";
+
+ document.getElementById("history").insertAdjacentHTML("afterbegin",`<div>${winner.name}<br><b>${pot.toFixed(2)} credits</b></div>`);
+
+ }
+
+ },100);
+
+}
+
+function resetRound(){
+
+ pot=0;players=[];done=false;
+
+ document.getElementById("winner").textContent="🏆 The winner announcement will appear here";
+
+ document.getElementById("status").textContent="New round started. Choose a skin and join.";
+
+ update();
+
+}
+
+function sendChat(){
+
+ let input=document.getElementById("chatinput");
+
+ if(!input.value.trim())return;
+
+ let row=document.createElement("div");row.className="message";
+
+ row.textContent="🙂 You: "+input.value;
+
+ document.getElementById("chat").appendChild(row);input.value="";
+
+}
+
+update();
+
+</script>
+
+</body>
+
+</html>
